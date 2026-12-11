@@ -1,0 +1,37 @@
+# Example: a nightly scan of every HCP Terraform workspace in an organization,
+# failing the job if a verified secret is found. Copy to
+# .github/workflows/tfstate-scan.yml in a private repository and set the
+# TFE_TOKEN secret (a team token with read access to state versions).
+#
+# Results are not uploaded anywhere: the log shows detector, workspace and a
+# redacted secret. Keep the repository private regardless.
+name: tfstate-scan
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: joebarbere/tfstate-scan     # or vendor tfstate_scan.py
+          path: tfstate-scan
+
+      - name: Install TruffleHog
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh \
+            | sh -s -- -b /usr/local/bin
+
+      - name: Scan state
+        env:
+          TFE_TOKEN: ${{ secrets.TFE_TOKEN }}
+        run: |
+          python3 tfstate-scan/tfstate_scan.py remote \
+            --org "${{ vars.TFE_ORG }}" --only-verified --fail
