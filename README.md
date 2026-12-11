@@ -1,6 +1,8 @@
 # tfstate-scan
 
 Find secrets in Terraform state with stock [TruffleHog](https://github.com/trufflesecurity/trufflehog).
+Written during the HashiCorp HCSEC-2026-64 incident; see the
+[incident notes](https://github.com/joebarbere/trufflehog#readme) for background and response steps.
 No fork, no plugin: this collects state and runs an unmodified `trufflehog`.
 
 Terraform state stores every resource attribute in plain text, **including values
@@ -29,7 +31,7 @@ never returns them. They do see whatever those variables were turned into in sta
 # TruffleHog (any recent release; see its README for other methods)
 brew install trufflehog            # or: curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b ~/.local/bin
 
-git clone <this repo> && ln -s "$PWD/tfstate-scan/tfstate_scan.py" ~/.local/bin/tfstate-scan
+git clone https://github.com/joebarbere/tfstate-scan && ln -s "$PWD/tfstate-scan/tfstate_scan.py" ~/.local/bin/tfstate-scan
 ```
 
 Python 3.10+, standard library only.
@@ -118,3 +120,7 @@ The tests run a fake HCP Terraform API and a real `trufflehog` binary. They cove
 current versus all versions, variables (sensitive ones must not appear), workspace
 filters, exit codes, temporary files being removed, the token not reaching a foreign
 download host or a foreign redirect target, and the local and `--pull` modes.
+
+## License
+
+MIT. TruffleHog itself is AGPL-3.0; this wrapper only runs it as a separate program.
